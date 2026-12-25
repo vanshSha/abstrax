@@ -167,6 +167,7 @@ const entries: Entry[] = [
   })),
   { title: designs[0], description: 'Explore how objects and interfaces work together within a component.', path: 'Learning Modules / System Design', url: 'lld.html', related: ['System Design', designs[1]] },
   { title: designs[1], description: 'Explore how services connect and share data across a system.', path: 'Learning Modules / System Design', url: 'hld.html', related: ['System Design', designs[0]] },
+  { title: 'Visualize Code', description: 'Step through Java code and inspect its execution state.', path: 'Abstrax', url: 'visualize-code.html', related: ['Low-Level Design (LLD)'] },
   { title: 'Home', description: 'Browse the developer learning library.', path: 'DevLearn', url: 'index.html', related: ['System Design', 'Apache Kafka'] }
 ];
 const matches = select('#matches');

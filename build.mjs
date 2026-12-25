@@ -20,8 +20,10 @@ if (url || publishableKey) {
   writeFileSync(configPath, JSON.stringify({ url: projectUrl.origin, publishableKey }));
 }
 
+execFileSync('node', ['build-monaco.mjs'], {stdio:'inherit'});
 execFileSync('node', ['node_modules/typescript/bin/tsc'], {stdio:'inherit'});
-for (const [name,ext] of [['app','js'],['style','css']]) {
+writeFileSync('dist/visualizer.js', readFileSync('dist/trace-contract.js', 'utf8') + '\n' + readFileSync('dist/visualizer.js', 'utf8'));
+for (const [name,ext] of [['app','js'],['style','css'],['visualizer','js'],['java-trace','js']]) {
   const bytes = readFileSync('dist/' + name + '.' + ext);
   const digest = createHash('sha256').update(bytes).digest('hex').slice(0,12);
   const filename = name + '-' + digest + '.' + ext;
@@ -31,4 +33,15 @@ for (const [name,ext] of [['app','js'],['style','css']]) {
     const path = 'dist/' + page;
     writeFileSync(path,readFileSync(path,'utf8').replace(reference,'"'+filename+'"'));
   }
+}
+
+// Remove older versioned files after all HTML references have been updated.
+const referencedAssets = new Set(
+  readdirSync('dist').filter(file => file.endsWith('.html'))
+    .flatMap(file => Array.from(readFileSync('dist/' + file, 'utf8')
+      .matchAll(/(?:app|style|visualizer|java-trace)-[a-f0-9]{12}\.(?:js|css)/g), match => match[0]))
+);
+for (const file of readdirSync('dist')) {
+  if (/^(?:app|style|visualizer|java-trace)-[a-f0-9]{12}\.(?:js|css)$/.test(file) &&
+      !referencedAssets.has(file)) rmSync('dist/' + file);
 }
