@@ -2,19 +2,6 @@
 
 Abstrax is a static learning website for software engineers. The current learning track is System Design, with a Low-Level Design roadmap and a High-Level Design landing page.
 
-## Run locally
-
-Install Node.js 22 or newer and Python 3. From the project folder, run:
-
-```sh
-npm ci
-cp .env.example .env.local
-npm run build
-python3 -m http.server 8000 --directory dist
-```
-
-Open [Abstrax locally](http://localhost:8000/).
-
 ## Project structure
 
 ```text
