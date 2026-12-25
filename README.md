@@ -67,6 +67,14 @@ The site currently serves the configuration for future integration. Its pages an
 
 Serve `dist/` with a static host. The `.openai` folder is optional for local development and other static hosts. Its hosting manifest points to the existing Abstrax site, so use a separate project ID if you want to deploy an independent Sites copy.
 
+## Vercel security
+
+The root `vercel.json` adds a Content Security Policy, blocks framing and MIME sniffing, limits browser permissions, and restricts referrer information. `npm run build` updates the policy's inline-script hash when the theme bootstrap script changes. These headers take effect after the Vercel deployment includes `vercel.json`.
+
+Vercel's platform firewall provides automatic DDoS mitigation. In the Vercel project dashboard, open **Firewall → Traffic** to review unusual request spikes. For suspected automated traffic, start **Bot Protection** in **Log** mode, check for legitimate clients, then use **Challenge** if the matches are abusive. During an active targeted attack, enable **Attack Mode** from the Firewall overview for a limited period. These are hosting controls and cannot be enabled by JavaScript running in the visitor's browser.
+
+The code editor runs the supported Java subset in a browser worker with execution limits. The site currently has no public server endpoint for executing user code. Keep private Supabase keys out of `dist/` and the repository. The publishable key can be exposed to browsers, so protect any future Supabase tables with appropriate Row Level Security policies.
+
 ## Visualize Code
 
 Open **Visualize Code** from the navigation. Paste a Java example, run it, and use the playback controls to inspect the recorded steps. `visualizer.ts` controls playback and renders the panels. `java-trace.ts` parses and interprets the supported Java subset in a browser worker. The worker has execution limits and does not load libraries or run code through a JVM. The editor lists the supported features.

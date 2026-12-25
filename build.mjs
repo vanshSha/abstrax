@@ -45,3 +45,18 @@ for (const file of readdirSync('dist')) {
   if (/^(?:app|style|visualizer|java-trace)-[a-f0-9]{12}\.(?:js|css)$/.test(file) &&
       !referencedAssets.has(file)) rmSync('dist/' + file);
 }
+
+// Keep the CSP hash in sync with the small inline theme script in the HTML pages.
+if (existsSync('vercel.json')) {
+  const config = JSON.parse(readFileSync('vercel.json', 'utf8'));
+  const scripts = new Set(readdirSync('dist').filter(file => file.endsWith('.html'))
+    .flatMap(file => Array.from(readFileSync('dist/' + file, 'utf8')
+      .matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g), match => match[1]).filter(Boolean)));
+  if (scripts.size !== 1) throw new Error('Expected the same inline theme script on every HTML page. Review the CSP before deploying.');
+  const scriptHash = createHash('sha256').update([...scripts][0]).digest('base64');
+  const header = config.headers?.flatMap(rule => rule.headers ?? [])
+    .find(entry => entry.key.toLowerCase() === 'content-security-policy');
+  if (!header || !/'sha256-[^']+'/.test(header.value)) throw new Error('Missing Content Security Policy script hash.');
+  header.value = header.value.replace(/'sha256-[^']+'/, "'sha256-" + scriptHash + "'");
+  writeFileSync('vercel.json', JSON.stringify(config, null, 2) + '\n');
+}
